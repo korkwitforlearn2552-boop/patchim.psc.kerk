@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ขอบคุณที่ผ่านเข้ามา - เกริกวิทย์</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <style>
+        body {
+            font-family: 'Kanit', sans-serif;
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e3a8a 100%); /* Deep Purple to Blue */
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        /* Floating particles animation */
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+        @keyframes float {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(-100px) scale(1); opacity: 0; }
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .btn-glow {
+            animation: pulse-glow 2s infinite;
+        }
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(139, 92, 246, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0); }
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555; 
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center relative">
+    <!-- Background Particles -->
+    <div id="particles-container"></div>
+    <!-- Main Content -->
+    <main class="text-center z-10 px-4 transition-all duration-500" id="main-screen">
+        <h1 class="text-5xl md:text-7xl font-bold mb-4 drop-shadow-lg leading-tight">
+            ขอบคุณที่<br>ผ่านเข้ามา ✨
+        </h1>
+        <h2 class="text-2xl md:text-3xl font-light mb-12 text-purple-200">
+            เกริกวิทย์ ทรัพย์สิน
+        </h2>
+        <button onclick="openPasscodeModal()" class="btn-glow bg-white text-indigo-900 font-bold text-xl py-4 px-10 rounded-full hover:bg-gray-100 hover:scale-105 transition transform shadow-2xl">
+            กดสิ ๆ 👇
+        </button>
+    </main>
+    <!-- Passcode Modal -->
+    <div id="passcode-modal" class="fixed inset-0 bg-black bg-opacity-80 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm transition-opacity duration-300">
+        <div class="bg-white rounded-2xl p-8 max-w-sm w-full shadow-2xl text-center relative border-4 border-indigo-200">
+            <button onclick="closePasscodeModal()" class="absolute top-2 right-4 text-gray-400 hover:text-red-500 text-2xl">&times;</button>
+            
+            <i class="fas fa-lock text-4xl text-indigo-600 mb-4"></i>
+            <h3 class="text-2xl font-bold text-gray-800 mb-2">ใส่รหัสลับ</h3>
+            <p class="text-gray-500 mb-6 text-sm">กรอกรหัส 4 หลักเพื่อเปิดอ่านข้อความ</p>
+            
+            <input type="tel" id="passcode-input" maxlength="4" class="w-full text-center text-3xl tracking-[1em] font-bold text-indigo-900 border-b-2 border-indigo-300 focus:outline-none focus:border-indigo-600 py-2 mb-6 bg-transparent" placeholder="••••">
+            
+            <button onclick="checkPasscode()" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold py-3 rounded-xl hover:shadow-lg transition">
+                เปิดอ่านข้อความ 📩
+            </button>
+            <p id="error-msg" class="text-red-500 mt-2 text-sm hidden">รหัสไม่ถูกต้อง ลองใหม่อีกครั้งนะ</p>
+        </div>
+    </div>
+    <!-- Message Popup (Result) -->
+    <div id="message-modal" class="fixed inset-0 bg-black bg-opacity-90 z-50 hidden flex items-center justify-center p-4 backdrop-blur-md transition-opacity duration-300">
+        <div class="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto relative shadow-2xl flex flex-col">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-indigo-600 to-purple-600 p-4 sticky top-0 z-10 flex justify-between items-center">
+                <span class="text-white font-bold text-lg"><i class="fas fa-envelope-open-text mr-2"></i> ข้อความถึงคุณ</span>
+                <button onclick="closeMessageModal()" class="text-white hover:text-gray-200 text-2xl focus:outline-none">&times;</button>
+            </div>
+            <!-- Content -->
+            <div class="p-8 text-gray-800">
+                <div id="message-content" class="text-lg leading-relaxed font-Sarabun whitespace-pre-line text-left">
+                    <!-- Message will be injected here -->
+                </div>
+                <hr class="my-8 border-gray-200">
+                <!-- Signature Section -->
+                <div class="flex flex-col items-center justify-center mt-4">
+                    <p class="text-gray-500 mb-4 italic">ทิ้งท้าย...</p>
+                    
+                    <!-- Signature Image -->
+                    <div class="w-48 h-24 mb-2 flex items-center justify-center">
+                        <!-- *** รูปภาพลายเซ็น *** -->
+                        <!-- ใส่ชื่อไฟล์รูปภาพที่คุณอัปโหลดที่นี่ -->
+                        <img src="ตุ๊ด.png" alt="ลายเซ็น" class="max-w-full max-h-full object-contain filter contrast-125">
+                    </div>
+                    <p class="font-bold text-xl text-indigo-900">เกริกวิทย์ (เกริก) ทรัพย์สิน</p>
+                    <p class="text-purple-600 font-medium">ประธานนักเรียน 2569</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // --- Particle Effect ---
+        function createParticles() {
+            const container = document.getElementById('particles-container');
+            const particleCount = 20;
+            for(let i=0; i<particleCount; i++){
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                particle.style.width = Math.random() * 5 + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.left = Math.random() * 100 + 'vw';
+                particle.style.animationDuration = Math.random() * 10 + 10 + 's';
+                particle.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(particle);
+            }
+        }
+        createParticles();
+        // --- Data: Messages ---
+        const messages = {
+            "0001": `สวัสดีที่เอิร์ท my ลุงรหัส 🎓\n\nน้องให้พี่เป็นคนแรกเลยนะ อิอิ น้องขอบคุณพี่มากๆ เลยนะที่ผ่านเข้ามาเป็นส่วนหนึ่งในชีวิตน้อง ตอนแรกที่รู้ว่าพี่เป็นลุงรหัสน้อง น้องดีใจมากกกกก 🎉 จะมีเด็กสักกี่คน ที่ได้ท๊อปสายชั้นเป็นสายรหัส โคตรจะเริสอะ 😎\n\nขอบคุณนะที่มาเป็นส่วนหนึ่ง ทำให้ชีวิต ม.ปลาย สมบูรณ์แบบ ✨ ขอให้มีความสุขกับชีวิตมหาลัย เรียนหนักๆ เล่นเยอะๆ เป็นคนดีเป็นแม่พิมพ์ของสังคมนะคับ`,
+            
+            "0002": `สวัสดีสถุนแฟมมมม 👨‍👩‍👧‍👦\n\nขอบคุณพี่ๆ ทุกคนที่เข้ามาในชีวิต มาเป็นสีสันในวัยมัธยม 🌈 เจอตั้งแต่น้อง ม.1 ตอนนี้พี่ๆ จะจบกันแล้ว ฮืออออ 😭 ยังจำได้อยู่เลยวันที่เจอพี่ๆ ครั้งแรก ประสบการณ์ดีๆ มาก\n\nขอให้มีความสุขกับชีวิตมหาลัย เรียนหนักๆ เล่นเยอะๆ ประสบพบเจอแต่ความสำเร็จในชีวิตนะคับ 🏆`,
+            
+            "0003": `สวัสดีพี่เต๊ะเอ้ย เติ้น 🤣\n\nขอบคุณที่เข้ามาเป็นส่วนหนึ่งในชีวิต อาจจะไม่ได้คุยกับพี่เยอะเท่าไหร่ๆ แต่พอเวลาคุยแล้วมีความสุขมักๆ 😊\n\nขอให้น้องคนนี้ ชีวิตมัธยมอยู่ในความทรงจำของพี่นะ โชคดีคับพี่ชาย 👋`,
+            
+            "0004": `หวัดดีพี่เตย พี่ตอง คนสวยของน้อง 👯‍♀️\n\nยอมรับว่าทุกวันนี้น้องยังแยกพี่ 2 คนยังไม่ออกเลย 5363535353 😂\n\nขอให้พี่ๆ มีความสุขในรั้วมหาลัย และเป็นคนสวยของน้องตลอดไปนา 💖 เลิฟๆ คับ`,
+            
+            "0005": `สวัสดีเดอะแก๊ง วมว. 🔬\n\nน้องขอบคุณพี่ๆ มากเลยนะ ที่เข้ามาเป็นกำลังใจให้น้อง น้องมองพี่ๆ เป็นไอดอลคนนึงในการเรียน 📚 พี่ๆ เก่งกันมากๆ\n\nดีใจกับการผ่านมิชชั่นชีวิตมัธยมด้วยนะคับ ขอให้มีความสุขกับชีวิตมหาลัย เรียนหนักๆ เล่นเยอะๆ พักนานๆ มีความสุขมากๆ คับผม 🎉`,
+            
+            "0006": `สวัสดีค่ะฟ้าใส คนสวยของพี่ 🌟\n\nพี่ไม่คิดด้วยซ้ำว่าจะมาได้คุยกะหนู พี่ต้องขอบคุณน้องมากจริงๆ ที่น้องเป็นกำลังใจให้พี่ ไม่ว่าจะมาบอกกันพี่ต่อหน้าหรือผ่านพี่ฟา คำพูดของน้องพี่ยังจำได้ดี ขอบคุณจริงๆ นะลูก ❤️\n\nยินดีกับความสำเร็จอีกหนึ่งขั้นของชีวิต 🎓 ชีวิต ม.ต้น เป็นฟันเฟืองเล็กๆ ที่ทำให้ได้ทบทวนบทเรียน จากความสำเร็จและความผิดพลาด นั้นคือการฝึกฝนที่มีคุณภาพและจะทำให้หนู เป็นคนเก่ง และ ไม่ย่อท้อต่ออุปสรรค 💪\n\nพี่จะเป็นอีกคนที่รอดูความสำเร็จของหนูนะลูก สู้ๆ!`,
+            
+            "0007": `ขอบคุณที่ผ่านเข้ามาเป็นส่วนหนึ่งในชีวิตของน้อง 🙏\n\nทุกๆ การร่วมงาน ทุกๆ โมเม้นต์จะอยู่ในความทรงจำของน้องเสมอ 📸\n\nขอให้มีความสุขกับชีวิตมหาลัย เรียนหนักๆ เล่นเยอะๆ พักนานๆ สวัสดีครับ 👋`,
+            
+            "0008": `ขอบคุณนะคะที่เข้ามาในชีวิตของพี่ 💖\n\nชีวิต ม.ต้น เป็นแค่ฟันเฟืองเล็กๆ ในชีวิต ที่จะทำให้น้องเรียนรู้และเติบโตขึ้น 🌱\n\nยังมีอีกหลายสิ่งหลายอย่างที่รอหนูอยู่ มีความสุขไปกับมันนะคะลูก สวัสดีค่ะ ✨`
+        };
+        // --- Logic ---
+        const passcodeInput = document.getElementById('passcode-input');
+        const errorMsg = document.getElementById('error-msg');
+        function openPasscodeModal() {
+            document.getElementById('passcode-modal').classList.remove('hidden');
+            passcodeInput.value = '';
+            passcodeInput.focus();
+            errorMsg.classList.add('hidden');
+        }
+        function closePasscodeModal() {
+            document.getElementById('passcode-modal').classList.add('hidden');
+        }
+        function checkPasscode() {
+            const code = passcodeInput.value;
+            if (messages[code]) {
+                // Code correct
+                document.getElementById('message-content').innerText = messages[code];
+                closePasscodeModal();
+                
+                // Show Message Modal with animation
+                const msgModal = document.getElementById('message-modal');
+                msgModal.classList.remove('hidden');
+            } else {
+                // Code incorrect
+                errorMsg.classList.remove('hidden');
+                passcodeInput.classList.add('animate-pulse', 'border-red-500');
+                setTimeout(() => {
+                    passcodeInput.classList.remove('animate-pulse', 'border-red-500');
+                }, 500);
+            }
+        }
+        function closeMessageModal() {
+            document.getElementById('message-modal').classList.add('hidden');
+        }
+        // Allow 'Enter' key to submit
+        passcodeInput.addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                checkPasscode();
+            }
+        });
+    </script>
+</body>
+</html>
